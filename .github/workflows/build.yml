@@ -122,6 +122,7 @@ jobs:
           $password = ConvertTo-SecureString $certificatePassword -AsPlainText -Force
           Export-PfxCertificate -Cert $certificate -FilePath "$env:RUNNER_TEMP\byedpi-appx.pfx" -Password $password | Out-Null
           Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP\byedpi-appx.cer" | Out-Null
+          Write-Output "::add-mask::$certificatePassword"
           "APPX_CERT_PASSWORD=$certificatePassword" >> $env:GITHUB_ENV
 
       - name: Build ARM APPX

@@ -83,5 +83,8 @@
     <Content Include="Assets\silence.wav" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Import Project="$(VCTargetsPath)\Microsoft.Windows.UI.Xaml.Cpp.targets" />
+  <PropertyGroup>
+    <_WindowsXamlCppTargets>$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\8.21\Microsoft.Windows.UI.Xaml.CPP.Targets</_WindowsXamlCppTargets>
+  </PropertyGroup>
+  <Import Project="$(_WindowsXamlCppTargets)" />
 </Project>
