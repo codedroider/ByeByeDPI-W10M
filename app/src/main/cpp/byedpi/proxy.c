@@ -6,6 +6,9 @@
 #include <string.h>
 #include <signal.h>
 #include <assert.h>
+#ifdef _MSC_VER
+    #include <malloc.h>
+#endif
 
 #include "params.h"
 #include "conev.h"
@@ -17,6 +20,9 @@
 #ifdef _WIN32
     #include <winsock2.h>
     #include <ws2tcpip.h>
+    #ifdef BYEDPI_UWP
+        #include <windows.h>
+    #endif
     
     #define close(fd) closesocket(fd)
     #define SHUT_RDWR SD_BOTH
@@ -44,6 +50,22 @@
 
 
 int server_fd;
+#ifdef BYEDPI_UWP
+volatile LONG stop_requested;
+
+void byedpi_request_stop(void)
+{
+    InterlockedExchange(&stop_requested, 1);
+    if (server_fd > 0) {
+        shutdown(server_fd, SD_BOTH);
+    }
+}
+
+void byedpi_reset_stop(void)
+{
+    InterlockedExchange(&stop_requested, 0);
+}
+#endif
 
 static void on_cancel(int sig) {
     shutdown(server_fd, SHUT_RDWR);
@@ -136,7 +158,11 @@ static int resolve(const char *chost, int len,
         hints.ai_flags |= AI_NUMERICHOST;
     hints.ai_family = params.ipv6 ? AF_UNSPEC : AF_INET;
     
+    #ifdef _MSC_VER
+    char *host = _alloca((size_t)len + 1);
+    #else
     char host[len + 1];
+    #endif
     host[len] = 0;
     memcpy(host, chost, len);
     
@@ -1025,6 +1051,11 @@ int on_ignore(struct poolhd *pool, struct eval *val, int etype)
 int start_event_loop(int srvfd)
 {
     server_fd = srvfd;
+    #ifdef BYEDPI_UWP
+    if (stop_requested) {
+        shutdown(srvfd, SD_BOTH);
+    }
+    #endif
     
     struct poolhd *pool = init_pool(params.max_open * 2 + 1);
     if (!pool) {

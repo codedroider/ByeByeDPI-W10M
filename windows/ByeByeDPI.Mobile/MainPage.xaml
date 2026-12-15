@@ -1,0 +1,25 @@
+<Page
+    x:Class="ByeByeDPI_Mobile.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="12">
+            <TextBlock Text="ByeByeDPI для Windows 10 Mobile"
+                       Style="{ThemeResource HeaderTextBlockStyle}"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="SOCKS5-прокси ByeDPI слушает на 0.0.0.0:1080. Системный VPN в Windows 10 Mobile UWP недоступен."
+                       TextWrapping="Wrap" />
+            <TextBlock Text="Параметры стратегии (например, --split 1+s)" />
+            <TextBox x:Name="OptionsBox" Text="--split 1+s" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button x:Name="StartButton" Content="Запустить" Click="Start_Click" />
+                <Button x:Name="StopButton" Content="Остановить" Click="Stop_Click" IsEnabled="False" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Text="Остановлен" TextWrapping="Wrap" />
+            <TextBlock x:Name="BackgroundStatusText" Text="Подготовка фонового режима..." TextWrapping="Wrap" />
+            <TextBlock Text="Внимание: прокси без пароля открыт на всех сетевых интерфейсах. Используйте доверенную сеть."
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

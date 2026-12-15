@@ -20,3 +20,8 @@ local.properties
 
 # JNI
 app/src/main/jniLibs/
+# Windows UWP build output
+windows/**/bin/
+windows/**/obj/
+windows/**/*.pfx
+windows/**/*.cer

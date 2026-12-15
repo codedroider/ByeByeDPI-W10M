@@ -159,6 +159,11 @@ sh tests/run_native_tests.sh
 GitHub Actions собирает APK для коммитов (артефакт `ByeByeDPI-plus-apk`), а релизы публикуются по тегам `v*`.
 Изменения встроенного движка ByeDPI перечислены в [`app/src/main/cpp/byedpi/PATCHES.md`](app/src/main/cpp/byedpi/PATCHES.md).
 
+### Windows 10 Mobile
+
+UWP-порт базового SOCKS-прокси и инструкция по сборке APPX находятся в [`windows/README.md`](windows/README.md).
+GitHub Actions публикует отдельный артефакт `ByeByeDPI-W10M-appx` с ARM-пакетом и сертификатом сборки, а по тегу `v*` прикладывает их к релизу.
+
 ## Сертификат подписи релизов ByeByeDPI+
 
 SHA-256:

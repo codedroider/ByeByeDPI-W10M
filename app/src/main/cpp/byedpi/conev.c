@@ -6,6 +6,14 @@
 #include <assert.h>
 #include "error.h"
 
+#ifdef _WIN32
+    #include <windows.h>
+#endif
+
+#ifdef BYEDPI_UWP
+extern volatile LONG stop_requested;
+#endif
+
 
 struct poolhd *init_pool(int count)
 {
@@ -199,6 +207,11 @@ struct eval *next_event(struct poolhd *pool, int *offs, int *typel, int ms)
     for (int i = *offs; ; i--) {
         assert(i >= -1 && i < pool->max);
         if (i < 0) {
+            #ifdef BYEDPI_UWP
+            if (ms < 0 || ms > 250) {
+                ms = 250;
+            }
+            #endif
             int ret = poll(pool->pevents, pool->count, ms);
             if (!ret) *typel = POLLTIMEOUT;
             if (ret <= 0) {
@@ -309,7 +322,11 @@ struct eval *next_event_tv(struct poolhd *pool, int *offs, int *type)
     }
     else *type = POLLTIMEOUT;
     
-    if (!val && pool->tv_start && *type == POLLTIMEOUT) {
+    if (!val && pool->tv_start && *type == POLLTIMEOUT
+            #ifdef BYEDPI_UWP
+            && pool->tv_start->tv_ms <= time_ms()
+            #endif
+    ) {
         val = pool->tv_start;
         remove_timer(pool, val);
     }
@@ -321,9 +338,18 @@ void loop_event(struct poolhd *pool)
 {
     int i = -1, etype = -1;
     
-    while (!pool->brk) {
+    while (!pool->brk
+            #ifdef BYEDPI_UWP
+            && !stop_requested
+            #endif
+    ) {
         struct eval *val = next_event_tv(pool, &i, &etype);
         if (!val) {
+            #ifdef BYEDPI_UWP
+            if (etype == POLLTIMEOUT) {
+                continue;
+            }
+            #endif
             if (get_e() == EINTR) 
                 continue;
             uniperror("(e)poll");

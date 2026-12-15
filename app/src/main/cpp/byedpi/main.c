@@ -4,6 +4,9 @@
 #include <getopt.h>
 #include <limits.h>
 #include <ctype.h>
+#ifdef _MSC_VER
+    #include <malloc.h>
+#endif
 
 #include "params.h"
 #include "proxy.h"
@@ -24,7 +27,9 @@
     #define DAEMON
 #else
     #include <ws2tcpip.h>
-    #include "win_service.h"
+    #ifndef BYEDPI_UWP
+        #include "win_service.h"
+    #endif
     #define close(fd) closesocket(fd)
 #endif
 
@@ -696,7 +701,11 @@ int parse_args(int argc, char **argv)
     for (int i = 0, e = optc; i < e; i++)
         optc += options[i].has_arg;
         
+    #ifdef _MSC_VER
+    char *opt = _alloca((size_t)optc + 1);
+    #else
     char opt[optc + 1];
+    #endif
     opt[optc] = 0;
     
     for (int i = 0, o = 0; o < optc; i++, o++) {
@@ -1359,7 +1368,11 @@ int init(void)
 }
 
 
-int main(int argc, char **argv) 
+#ifdef BYEDPI_UWP
+int byedpi_main(int argc, char **argv)
+#else
+int main(int argc, char **argv)
+#endif
 {
     #ifdef _WIN32
     WSADATA wsa;
@@ -1368,9 +1381,11 @@ int main(int argc, char **argv)
         uniperror("WSAStartup");
         return -1;
     }
-    if (register_winsvc(argc, argv)) {
-        return 0;
-    }
+    #ifndef BYEDPI_UWP
+        if (register_winsvc(argc, argv)) {
+            return 0;
+        }
+    #endif
     #endif
     
     const char *local_port = getenv("SS_LOCAL_PORT");
